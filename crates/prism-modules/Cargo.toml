@@ -1,0 +1,25 @@
+[package]
+name = "prism-modules"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+prism-core.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+hex.workspace = true
+image.workspace = true
+once_cell.workspace = true
+quick-xml.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+url.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+axum.workspace = true

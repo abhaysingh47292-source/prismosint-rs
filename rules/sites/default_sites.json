@@ -1,0 +1,820 @@
+{
+  "schema_version": "1.0",
+  "description": "PrismOSINT synthetic default site ruleset (42 clean-room .example definitions for safe testing and offline demos).",
+  "sites": [
+    {
+      "id": "fedispace",
+      "name": "FediSpace",
+      "category": "social",
+      "tags": ["public", "fediverse", "microblog"],
+      "country": "DE",
+      "url": "https://fedispace.example/@{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404, 410],
+      "match_marker": "data-profile-handle=",
+      "absent_marker": "Account not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "data-display-name=\"([^\"]+)\"",
+        "bio": "<meta name=\"description\" content=\"([^\"]+)\"",
+        "avatar_url": "data-avatar-url=\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "chirpstream",
+      "name": "ChirpStream",
+      "category": "social",
+      "tags": ["public", "microblog"],
+      "country": "US",
+      "url": "https://chirpstream.example/api/v1/users/lookup",
+      "profile_url": "https://chirpstream.example/u/{username}",
+      "method": "POST",
+      "headers": {"Accept": "application/json"},
+      "json_body": {"handle": "{username}", "include_bio": true},
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"found\"\\s*:\\s*true",
+      "absent_marker": "\"error\"\\s*:\\s*\"not_found\"",
+      "marker_is_regex": true,
+      "json_path": "user.exists",
+      "json_equals": true,
+      "extract": {
+        "display_name": "\"display_name\"\\s*:\\s*\"([^\"]+)\"",
+        "bio": "\"bio\"\\s*:\\s*\"([^\"]+)\"",
+        "avatar_url": "\"avatar_url\"\\s*:\\s*\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "pulsefed",
+      "name": "PulseFed",
+      "category": "social",
+      "tags": ["public", "fediverse"],
+      "country": "FR",
+      "url": "https://pulsefed.example/users/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"fed-profile-card\"",
+      "absent_marker": "No user with that handle",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"fed-name\">([^<]+)</h1>",
+        "bio": "<p class=\"fed-bio\">([^<]+)</p>"
+      }
+    },
+    {
+      "id": "linkcircle",
+      "name": "LinkCircle",
+      "category": "social",
+      "tags": ["public", "community"],
+      "country": "GB",
+      "url": "https://linkcircle.example/in/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-member-card=",
+      "absent_marker": "Profile unavailable",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<span itemprop=\"name\">([^<]+)</span>",
+        "bio": "<div class=\"headline\">([^<]+)</div>"
+      }
+    },
+    {
+      "id": "nightlounge",
+      "name": "NightLounge",
+      "category": "social",
+      "tags": ["public", "nsfw"],
+      "country": "NL",
+      "url": "https://nightlounge.example/members/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"member-profile-header\"",
+      "absent_marker": "Member does not exist",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "data-member-name=\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "tokuconnect",
+      "name": "TokuConnect",
+      "category": "social",
+      "tags": ["public", "regional"],
+      "country": "JP",
+      "url": "https://tokuconnect.example/@{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"tk-user-banner\"",
+      "absent_marker": "User not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h2 class=\"tk-name\">([^<]+)</h2>",
+        "bio": "<p class=\"tk-bio\">([^<]+)</p>"
+      }
+    },
+    {
+      "id": "gitcode",
+      "name": "GitCode",
+      "category": "dev",
+      "tags": ["public", "code"],
+      "country": "US",
+      "url": "https://gitcode.example/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-gitcode-user=",
+      "absent_marker": "404: Repository or user not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<span class=\"vcard-fullname\">([^<]+)</span>",
+        "bio": "<div class=\"user-profile-bio\">([^<]+)</div>",
+        "avatar_url": "class=\"avatar\" src=\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "forgehub",
+      "name": "ForgeHub",
+      "category": "dev",
+      "tags": ["public", "code", "api"],
+      "country": "DE",
+      "url": "https://forgehub.example/api/users/resolve",
+      "profile_url": "https://forgehub.example/u/{username}",
+      "method": "POST",
+      "headers": {"Accept": "application/json"},
+      "json_body": {"username": "{username}"},
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"account_status\"\\s*:\\s*\"active\"",
+      "absent_marker": "\"message\"\\s*:\\s*\"unknown user\"",
+      "marker_is_regex": true,
+      "json_path": "account.username",
+      "json_equals": "{username}",
+      "extract": {
+        "display_name": "\"full_name\"\\s*:\\s*\"([^\"]+)\"",
+        "bio": "\"bio\"\\s*:\\s*\"([^\"]+)\"",
+        "avatar_url": "\"avatar\"\\s*:\\s*\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "crateindex",
+      "name": "CrateIndex",
+      "category": "dev",
+      "tags": ["public", "code", "packages"],
+      "country": "",
+      "url": "https://crateindex.example/api/v1/authors/{username}",
+      "profile_url": "https://crateindex.example/authors/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"author\"",
+      "absent_marker": "\"Not Found\"",
+      "json_path": "author.active",
+      "json_equals": true,
+      "extract": {
+        "display_name": "\"name\"\\s*:\\s*\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "patchlab",
+      "name": "PatchLab",
+      "category": "dev",
+      "tags": ["public", "code", "fediverse"],
+      "country": "CA",
+      "url": "https://patchlab.example/developers/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "id=\"patchlab-dev-profile\"",
+      "absent_marker": "Developer profile missing",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"dev-name\">([^<]+)</h1>",
+        "bio": "<p class=\"dev-summary\">([^<]+)</p>"
+      }
+    },
+    {
+      "id": "snippetshed",
+      "name": "SnippetShed",
+      "category": "dev",
+      "tags": ["public", "code"],
+      "country": "IN",
+      "url": "https://snippetshed.example/u/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"snippet-author-box\"",
+      "absent_marker": "Author page not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<div class=\"author-bio\">([^<]+)</div>"
+      }
+    },
+    {
+      "id": "buildboard",
+      "name": "BuildBoard",
+      "category": "dev",
+      "tags": ["public", "code", "ci"],
+      "country": "US",
+      "url": "https://buildboard.example/lookup",
+      "profile_url": "https://buildboard.example/maintainers/{username}",
+      "method": "POST",
+      "form_body": {"handle": "{username}", "scope": "public"},
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-maintainer-verified=\"1\"",
+      "absent_marker": "No matching maintainer",
+      "extract": {
+        "display_name": "data-maintainer-name=\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "devforum",
+      "name": "DevForum",
+      "category": "forum",
+      "tags": ["public", "community"],
+      "country": "US",
+      "url": "https://devforum.example/u/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"forum-user-summary\"",
+      "absent_marker": "Oops! That page doesn't exist",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"forum-username\">([^<]+)</h1>",
+        "bio": "<div class=\"user-bio\">([^<]+)</div>"
+      }
+    },
+    {
+      "id": "netthreads",
+      "name": "NetThreads",
+      "category": "forum",
+      "tags": ["public", "fediverse"],
+      "country": "AU",
+      "url": "https://netthreads.example/members/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-thread-member=",
+      "absent_marker": "Could not locate member",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<meta name=\"description\" content=\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "askhaven",
+      "name": "AskHaven",
+      "category": "forum",
+      "tags": ["public", "qa"],
+      "country": "GB",
+      "url": "https://askhaven.example/api/profile/check",
+      "profile_url": "https://askhaven.example/people/{username}",
+      "method": "POST",
+      "headers": {"Accept": "application/json"},
+      "json_body": {"alias": "{username}"},
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"status\"\\s*:\\s*\"ok\"",
+      "absent_marker": "\"status\"\\s*:\\s*\"missing\"",
+      "marker_is_regex": true,
+      "json_path": "profile.found",
+      "json_equals": true,
+      "extract": {
+        "display_name": "\"display_name\"\\s*:\\s*\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "hardwaredesk",
+      "name": "HardwareDesk",
+      "category": "forum",
+      "tags": ["public", "hardware"],
+      "country": "DE",
+      "url": "https://hardwaredesk.example/users/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"hd-member-stats\"",
+      "absent_marker": "Invalid user specified",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<span class=\"hd-nick\">([^<]+)</span>"
+      }
+    },
+    {
+      "id": "civicboard",
+      "name": "CivicBoard",
+      "category": "forum",
+      "tags": ["public", "community", "regional"],
+      "country": "BR",
+      "url": "https://civicboard.example/p/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-civic-user=",
+      "absent_marker": "Participant not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<p class=\"civic-about\">([^<]+)</p>"
+      }
+    },
+    {
+      "id": "streamreel",
+      "name": "StreamReel",
+      "category": "media",
+      "tags": ["public", "video"],
+      "country": "US",
+      "url": "https://streamreel.example/channel/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-channel-id=",
+      "absent_marker": "This channel does not exist",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"channel-title\">([^<]+)</h1>",
+        "avatar_url": "data-channel-avatar=\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "sounddock",
+      "name": "SoundDock",
+      "category": "media",
+      "tags": ["public", "audio"],
+      "country": "GB",
+      "url": "https://sounddock.example/artists/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"artist-tracklist\"",
+      "absent_marker": "Artist page unavailable",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"artist-name\">([^<]+)</h1>",
+        "bio": "<div class=\"artist-bio\">([^<]+)</div>"
+      }
+    },
+    {
+      "id": "pixelvault",
+      "name": "PixelVault",
+      "category": "media",
+      "tags": ["public", "fediverse", "photo"],
+      "country": "FR",
+      "url": "https://pixelvault.example/@{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"pv-gallery-header\"",
+      "absent_marker": "Gallery not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<p class=\"pv-bio\">([^<]+)</p>",
+        "avatar_url": "class=\"pv-avatar\" src=\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "afterdarkcam",
+      "name": "AfterDarkCam",
+      "category": "media",
+      "tags": ["public", "nsfw", "video"],
+      "country": "NL",
+      "url": "https://afterdarkcam.example/creators/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-creator-active=\"true\"",
+      "absent_marker": "Creator account not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<span class=\"creator-handle\">([^<]+)</span>"
+      }
+    },
+    {
+      "id": "castlane",
+      "name": "CastLane",
+      "category": "media",
+      "tags": ["public", "audio", "podcast"],
+      "country": "CA",
+      "url": "https://castlane.example/api/hosts",
+      "profile_url": "https://castlane.example/hosts/{username}",
+      "method": "POST",
+      "form_body": {"host": "{username}"},
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"cast-host-card\"",
+      "absent_marker": "No host found",
+      "extract": {
+        "display_name": "<h2 class=\"host-name\">([^<]+)</h2>"
+      }
+    },
+    {
+      "id": "inkpress",
+      "name": "InkPress",
+      "category": "blog",
+      "tags": ["public", "writing"],
+      "country": "US",
+      "url": "https://inkpress.example/@{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"ink-author-header\"",
+      "absent_marker": "Author could not be found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"ink-author-name\">([^<]+)</h1>",
+        "bio": "<p class=\"ink-author-bio\">([^<]+)</p>"
+      }
+    },
+    {
+      "id": "notefolio",
+      "name": "NoteFolio",
+      "category": "blog",
+      "tags": ["public", "newsletter"],
+      "country": "GB",
+      "url": "https://notefolio.example/u/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-publication-author=",
+      "absent_marker": "No publication found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<meta name=\"description\" content=\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "writefederate",
+      "name": "WriteFederate",
+      "category": "blog",
+      "tags": ["public", "fediverse", "writing"],
+      "country": "DE",
+      "url": "https://writefederate.example/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"wf-blog-title\"",
+      "absent_marker": "Blog does not exist",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<a class=\"wf-author\">([^<]+)</a>"
+      }
+    },
+    {
+      "id": "chroniclelog",
+      "name": "ChronicleLog",
+      "category": "blog",
+      "tags": ["public", "writing"],
+      "country": "",
+      "url": "https://chroniclelog.example/api/v2/writers/check",
+      "profile_url": "https://chroniclelog.example/writers/{username}",
+      "method": "POST",
+      "headers": {"Accept": "application/json"},
+      "json_body": {"slug": "{username}"},
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"writer_exists\"\\s*:\\s*true",
+      "absent_marker": "\"writer_exists\"\\s*:\\s*false",
+      "marker_is_regex": true,
+      "json_path": "writer_exists",
+      "json_equals": true,
+      "extract": {
+        "display_name": "\"writer_name\"\\s*:\\s*\"([^\"]+)\"",
+        "bio": "\"tagline\"\\s*:\\s*\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "essayshelf",
+      "name": "EssayShelf",
+      "category": "blog",
+      "tags": ["public", "writing"],
+      "country": "JP",
+      "url": "https://essayshelf.example/by/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "id=\"essay-author-panel\"",
+      "absent_marker": "No essays by this user",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"shelf-owner\">([^<]+)</h1>"
+      }
+    },
+    {
+      "id": "scholarmap",
+      "name": "ScholarMap",
+      "category": "academic",
+      "tags": ["public", "research"],
+      "country": "US",
+      "url": "https://scholarmap.example/researchers/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-researcher-id=",
+      "absent_marker": "Researcher not indexed",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"scholar-name\">([^<]+)</h1>",
+        "bio": "<div class=\"affiliation\">([^<]+)</div>"
+      }
+    },
+    {
+      "id": "preprintbay",
+      "name": "PreprintBay",
+      "category": "academic",
+      "tags": ["public", "research", "api"],
+      "country": "",
+      "url": "https://preprintbay.example/api/authors/{username}",
+      "profile_url": "https://preprintbay.example/a/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"orcid_verified\"",
+      "absent_marker": "\"author_not_found\"",
+      "json_path": "records_count",
+      "extract": {
+        "display_name": "\"full_name\"\\s*:\\s*\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "labcommons",
+      "name": "LabCommons",
+      "category": "academic",
+      "tags": ["public", "research"],
+      "country": "DE",
+      "url": "https://labcommons.example/members/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"lab-fellow-card\"",
+      "absent_marker": "Fellow profile not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<p class=\"lab-focus\">([^<]+)</p>"
+      }
+    },
+    {
+      "id": "citegraph",
+      "name": "CiteGraph",
+      "category": "academic",
+      "tags": ["public", "research"],
+      "country": "GB",
+      "url": "https://citegraph.example/query/author",
+      "profile_url": "https://citegraph.example/profile/{username}",
+      "method": "POST",
+      "form_body": {"author_id": "{username}"},
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-cite-profile=",
+      "absent_marker": "No citation profile",
+      "extract": {
+        "display_name": "data-cite-name=\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "opencampus",
+      "name": "OpenCampus",
+      "category": "academic",
+      "tags": ["public", "research", "education"],
+      "country": "IN",
+      "url": "https://opencampus.example/faculty/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"faculty-bio-block\"",
+      "absent_marker": "Faculty member not listed",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h2 class=\"faculty-name\">([^<]+)</h2>"
+      }
+    },
+    {
+      "id": "arcadegrid",
+      "name": "ArcadeGrid",
+      "category": "gaming",
+      "tags": ["public", "community"],
+      "country": "US",
+      "url": "https://arcadegrid.example/players/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-player-tag=",
+      "absent_marker": "Player profile not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<span class=\"gamertag\">([^<]+)</span>",
+        "avatar_url": "class=\"player-avatar\" src=\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "questguild",
+      "name": "QuestGuild",
+      "category": "gaming",
+      "tags": ["public", "api"],
+      "country": "JP",
+      "url": "https://questguild.example/api/players/lookup",
+      "profile_url": "https://questguild.example/g/{username}",
+      "method": "POST",
+      "headers": {"Accept": "application/json"},
+      "json_body": {"gamertag": "{username}"},
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"player\"",
+      "absent_marker": "\"error\"\\s*:\\s*\"player_missing\"",
+      "marker_is_regex": true,
+      "json_path": "player.exists",
+      "json_equals": true,
+      "extract": {
+        "display_name": "\"nickname\"\\s*:\\s*\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "modcrate",
+      "name": "ModCrate",
+      "category": "gaming",
+      "tags": ["public", "mods"],
+      "country": "AU",
+      "url": "https://modcrate.example/creators/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"modder-stats\"",
+      "absent_marker": "Creator does not exist",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<p class=\"modder-bio\">([^<]+)</p>"
+      }
+    },
+    {
+      "id": "rankarena",
+      "name": "RankArena",
+      "category": "gaming",
+      "tags": ["public", "esports"],
+      "country": "BR",
+      "url": "https://rankarena.example/stats/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "id=\"arena-ladder-rank\"",
+      "absent_marker": "Unregistered player handle",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"arena-nick\">([^<]+)</h1>"
+      }
+    },
+    {
+      "id": "voxelclub",
+      "name": "VoxelClub",
+      "category": "gaming",
+      "tags": ["public", "sandbox"],
+      "country": "CA",
+      "url": "https://voxelclub.example/u/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"voxel-builder-card\"",
+      "absent_marker": "Builder not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<span class=\"builder-name\">([^<]+)</span>"
+      }
+    },
+    {
+      "id": "sketchdeck",
+      "name": "SketchDeck",
+      "category": "design",
+      "tags": ["public", "portfolio"],
+      "country": "US",
+      "url": "https://sketchdeck.example/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "data-designer-profile=",
+      "absent_marker": "Designer page not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"designer-name\">([^<]+)</h1>",
+        "bio": "<p class=\"designer-bio\">([^<]+)</p>",
+        "avatar_url": "data-designer-avatar=\"(https?://[^\"]+)\""
+      }
+    },
+    {
+      "id": "swatchfolio",
+      "name": "SwatchFolio",
+      "category": "design",
+      "tags": ["public", "portfolio"],
+      "country": "FR",
+      "url": "https://swatchfolio.example/artists/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "replace_spaces"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"swatch-portfolio-grid\"",
+      "absent_marker": "Portfolio not found",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "bio": "<div class=\"swatch-about\">([^<]+)</div>"
+      }
+    },
+    {
+      "id": "typefoundryhub",
+      "name": "TypeFoundryHub",
+      "category": "design",
+      "tags": ["public", "typography", "portfolio"],
+      "country": "NL",
+      "url": "https://typefoundryhub.example/foundries/{username}",
+      "method": "GET",
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "id=\"foundry-specimens\"",
+      "absent_marker": "Foundry not registered",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<h1 class=\"foundry-title\">([^<]+)</h1>"
+      }
+    },
+    {
+      "id": "meshstudio",
+      "name": "MeshStudio",
+      "category": "design",
+      "tags": ["public", "3d", "portfolio"],
+      "country": "DE",
+      "url": "https://meshstudio.example/api/v1/creators/check",
+      "profile_url": "https://meshstudio.example/c/{username}",
+      "method": "POST",
+      "headers": {"Accept": "application/json"},
+      "json_body": {"creator": "{username}"},
+      "username_normalize": ["lower"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "\"found\"\\s*:\\s*true",
+      "absent_marker": "\"found\"\\s*:\\s*false",
+      "marker_is_regex": true,
+      "json_path": "found",
+      "json_equals": true,
+      "extract": {
+        "display_name": "\"studio_name\"\\s*:\\s*\"([^\"]+)\""
+      }
+    },
+    {
+      "id": "iconloom",
+      "name": "IconLoom",
+      "category": "design",
+      "tags": ["public", "portfolio"],
+      "country": "GB",
+      "url": "https://iconloom.example/designers/{username}",
+      "method": "GET",
+      "username_normalize": ["lower", "strip_dots"],
+      "expected_status": [200],
+      "absent_status": [404],
+      "match_marker": "class=\"iconloom-author-card\"",
+      "absent_marker": "Designer account missing",
+      "extract": {
+        "title": "<title>([^<]+)</title>",
+        "display_name": "<span class=\"iconloom-name\">([^<]+)</span>"
+      }
+    }
+  ]
+}

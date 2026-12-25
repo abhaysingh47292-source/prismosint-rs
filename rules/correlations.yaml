@@ -1,0 +1,113 @@
+version: 1
+rules:
+  - id: avatar_phash_alias_link
+    title: Perceptual avatar reuse across distinct aliases
+    severity: high
+    confidence: 0.92
+    evaluator: shared_avatar_hash
+    description: Two or more distinct handles share the same perceptual avatar hash (pHash/dHash), strongly indicating shared account control.
+    suggested_pivot: Compare bios, joined dates, and outbound links across the linked handles.
+
+  - id: email_local_part_bio_overlap
+    title: Email local-part matches handle with bio keyword overlap
+    severity: high
+    confidence: 0.84
+    evaluator: email_local_handle_bio_overlap
+    description: An observed email local-part matches a confirmed username while sharing overlapping keywords in profile metadata or bio.
+    suggested_pivot: Pivot into the email domain's public metadata and linked personal pages.
+
+  - id: conflicting_identity_metadata
+    title: Conflicting identity metadata across profiles
+    severity: medium
+    confidence: 0.75
+    evaluator: conflicting_verdicts
+    description: One or more observations triggered conflicting-identity signals (such as dot-alias collisions or mismatched attributes).
+    suggested_pivot: Manually inspect both canonical URLs before treating them as the same subject.
+
+  - id: doc_author_email_account_match
+    title: Document author email matches registered account
+    severity: high
+    confidence: 0.90
+    evaluator: doc_author_email_match
+    description: Metadata extracted from a supplied document (PDF/PPTX/DOCX/image) reveals an email address that also appears as an observed account signal.
+    suggested_pivot: Inspect creator tool strings, timestamps, and other files from the same source.
+
+  - id: rel_me_bidirectional_link
+    title: Verified rel="me" link bridges domain and profile
+    severity: high
+    confidence: 0.94
+    evaluator: rel_me_link_match
+    description: Public page metadata includes a rel="me" verification link referencing an observed profile URL or handle.
+    suggested_pivot: Traverse outbound rel="me" links to uncover additional verified properties.
+
+  - id: phone_region_geo_conflict
+    title: Phone country region conflicts with profile geo metadata
+    severity: low
+    confidence: 0.65
+    evaluator: phone_geo_conflict
+    description: Normalized E.164 phone region metadata differs from a geo_place tag found in documents or public bios.
+    suggested_pivot: Verify whether the subject uses a secondary number, VoIP line, or travels internationally.
+
+  - id: breach_flag_verified_email
+    title: Breach/infostealer indicator tied to verified email
+    severity: critical
+    confidence: 0.88
+    evaluator: breach_flag_email
+    description: An opt-in breach/infostealer adapter reported an exposure flag associated with an observed email entity.
+    suggested_pivot: Recommend immediate credential rotation and MFA audit for affected services.
+
+  - id: cross_platform_handle_cluster
+    title: Multi-platform confirmed handle cluster
+    severity: medium
+    confidence: 0.80
+    evaluator: multi_platform_confirmed
+    description: The exact same normalized handle is confirmed across three or more distinct public hosts.
+    suggested_pivot: Extract shared bio URLs, avatar hashes, and public contact links across the cluster.
+
+  - id: shared_outbound_website
+    title: Distinct profiles link to the same external website
+    severity: high
+    confidence: 0.86
+    evaluator: shared_external_link
+    description: Two or more distinct profile observations list the same outbound external URL in extracted_links.
+    suggested_pivot: Run passive domain footprinting (RDAP/DNS/CT) on the shared external domain.
+
+  - id: document_gps_geo_exposure
+    title: Embedded GPS coordinates leaked in media/document metadata
+    severity: high
+    confidence: 0.91
+    evaluator: gps_metadata_leak
+    description: Image or document EXIF metadata exposed geographic coordinates (geo_place) suitable for defensive redaction.
+    suggested_pivot: Strip EXIF GPS tags prior to republishing sensitive media publicly.
+
+  - id: creator_tool_fingerprint_reuse
+    title: Shared authoring tool fingerprint across documents
+    severity: low
+    confidence: 0.62
+    evaluator: shared_creator_tool
+    description: Multiple analyzed documents expose the same uncommon creator/producer software metadata string.
+    suggested_pivot: Audit organizational export pipelines for unnecessary metadata disclosure.
+
+  - id: recovery_hint_exposure
+    title: Obfuscated recovery hint returned publicly
+    severity: medium
+    confidence: 0.78
+    evaluator: recovery_hint_present
+    description: A silent pre-authentication check returned an obfuscated recovery hint (masked email/phone) that helps verify identity ownership.
+    suggested_pivot: Cross-check the hint pattern (length, domain, last digits) against confirmed entities only.
+
+  - id: domain_ct_subdomain_pivot
+    title: Certificate Transparency logs reveal related hostnames
+    severity: medium
+    confidence: 0.76
+    evaluator: domain_ct_subdomains
+    description: Passive CT/domain observations uncovered multiple subdomains linked to the investigated domain.
+    suggested_pivot: Audit exposed subdomains for unintended public staging services or metadata leaks.
+
+  - id: multi_tool_corroboration
+    title: Cross-tool corroboration from independent sources
+    severity: high
+    confidence: 0.89
+    evaluator: multi_tool_corroboration
+    description: Independent modules or optional external CLI bridges corroborated the same entity value or profile URL.
+    suggested_pivot: Prioritize corroborated findings in the final defensive footprint brief.
