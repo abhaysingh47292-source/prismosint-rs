@@ -1,8 +1,20 @@
-# PrismOSINT-RS — Sherlock-Simple, Silent-by-Default OSINT Suite in Rust
+# PrismOSINT-RS
+
+[![CI](https://github.com/abhaysingh47292-source/prismosint-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/abhaysingh47292-source/prismosint-rs/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-39FF14.svg)](LICENSE)
 
 A fast, **silent-by-default** defensive digital-footprint reconnaissance CLI, Tauri v2 desktop workstation (`Loopstack` UI), pure-Rust `eframe`/`egui` fallback GUI, and Vercel-ready public lookup target.
 
 ---
+
+## Quick Start
+
+```bash
+git clone https://github.com/abhaysingh47292-source/prismosint-rs.git
+cd prismosint-rs
+cargo build --release --workspace
+cargo install --path apps/prism-cli   # optional: puts `prism` on PATH
+```
 
 ## Sherlock-Simple Terminal Usage
 
@@ -33,14 +45,6 @@ prism sync-rules --from-file my_sites.json
 # Cached rules at ~/.local/share/prismosint-rs/sites.json are auto-loaded by `prism <USER>`
 ```
 
-### Install `prism` Globally (Optional)
-```bash
-cargo install --path apps/prism-cli
-# Now run `prism johndoe` from anywhere!
-```
-
----
-
 ## Other Commands
 
 ```bash
@@ -57,10 +61,9 @@ prism gui                                                       # Launch native 
 ---
 
 ## Native Desktop & Vercel Targets
-- **Tauri v2 Desktop App (Loopstack UI):**
-  `/home/abhay/antigravity/prismosint-rs/apps/desktop-tauri/target/release/prismosint-tauri` (also registered in your desktop app menu as **PrismOSINT**).
-- **Pure-Rust `eframe`/`egui` Fallback Desktop:**
-  `target/release/prismosint-desktop`.
+
+- **Tauri v2 Desktop App (Loopstack UI):** `apps/desktop-tauri/target/release/prismosint-tauri` (Linux dev headers required: `webkit2gtk4.1-devel`, `javascriptcoregtk4.1-devel`, `libayatana-appindicator-gtk3-devel`, `openssl-devel`, `gtk3-devel`).
+- **Pure-Rust `eframe`/`egui` Fallback Desktop:** `target/release/prismosint-desktop`.
 - **Vercel Public Lookup Target:**
   ```bash
   cd deploy/vercel && npx vercel --prod
@@ -70,6 +73,7 @@ prism gui                                                       # Launch native 
 ---
 
 ## Security & Ethical Guardrails (Enforced in Code)
+
 - **Authorized use only** (self-audits, explicit permission, defensive research).
 - **Silent-by-default (`LOUD_MODULES`):** active alert/SMS/notification modules are skipped unless `--allow-loud` is explicitly passed; `--allow-loud` is never sent to `phonsint` or `user-scanner` by default.
 - **Honest platform limits:** public passive tools cannot extract private or unlinked usernames from a phone number alone.
@@ -79,6 +83,7 @@ prism gui                                                       # Launch native 
 ---
 
 ## Testing & Verification (100% Offline)
+
 ```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
@@ -88,13 +93,6 @@ cd apps/web && npm run build
 node --check deploy/vercel/api/lookup.js
 ```
 
-## Push to GitHub
-```bash
-# Option 1: GitHub CLI (after installing/logging in with `gh auth login`)
-gh repo create prismosint-rs --public --source=. --remote=origin --push
+## License
 
-# Option 2: Standard git remote
-git remote add origin https://github.com/<YOU>/prismosint-rs.git
-git push -u origin main
-```
-*(All local `*.db`, `report.html`, `*_report.html`, `demo_exports/`, and `.env` files are excluded via `.gitignore`.)*
+[MIT](LICENSE)
