@@ -8,6 +8,9 @@ pub enum PrismError {
     #[error("SSRF guard blocked '{url}': {reason}")]
     SsrfBlocked { url: String, reason: String },
 
+    #[error("dns_unresolved for '{url}': {reason}")]
+    DnsUnresolved { url: String, reason: String },
+
     #[error("Circuit breaker is open for host '{0}'")]
     CircuitOpen(String),
 

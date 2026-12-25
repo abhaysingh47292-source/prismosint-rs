@@ -515,6 +515,12 @@ pub struct ScanConfig {
     pub concurrency: usize,
     pub per_host_rps: f64,
     pub timeout_seconds: f64,
+    #[serde(default = "default_bridge_timeout")]
+    pub bridge_timeout_seconds: f64,
+    #[serde(default = "default_per_site_timeout")]
+    pub per_site_timeout_seconds: f64,
+    #[serde(default)]
+    pub has_custom_rules: bool,
     pub allow_loud: bool,
     pub allow_candidate_pivots: bool,
     pub enabled_modules: Option<Vec<String>>,
@@ -524,6 +530,14 @@ pub struct ScanConfig {
     pub proxy_url: Option<String>,
     pub dry_run: bool,
     pub default_phone_region: String,
+}
+
+fn default_bridge_timeout() -> f64 {
+    180.0
+}
+
+fn default_per_site_timeout() -> f64 {
+    15.0
 }
 
 impl ScanConfig {
@@ -538,6 +552,9 @@ impl ScanConfig {
             concurrency: 8,
             per_host_rps: 2.0,
             timeout_seconds: 10.0,
+            bridge_timeout_seconds: 180.0,
+            per_site_timeout_seconds: 15.0,
+            has_custom_rules: false,
             allow_loud: false,
             allow_candidate_pivots: false,
             enabled_modules: None,

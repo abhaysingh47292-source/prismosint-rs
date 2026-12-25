@@ -149,7 +149,7 @@ impl ModuleContract for PhoneLoudRecoveryStub {
         &["phone", "loud"]
     }
     fn input_types(&self) -> &'static [EntityType] {
-        &[EntityType::Phone, EntityType::Username]
+        &[EntityType::Phone]
     }
     fn output_types(&self) -> &'static [EntityType] {
         &[EntityType::Phone]

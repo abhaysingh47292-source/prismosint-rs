@@ -189,8 +189,13 @@ mod tests {
     fn test_variants_and_html_metadata() {
         let vars = generate_variants("John Doe", 6);
         assert!(!vars.is_empty() && vars.len() <= 6);
+        let exact_u = generate_variants("johndoe", 6);
+        assert!(!exact_u.iter().any(|v| v.eq_ignore_ascii_case("johndoe")));
         let dorks = build_manual_dork_links("johndoe");
         assert_eq!(dorks.len(), 3);
+
+        let sanitized = prism_core::sanitize_display_path("/tmp/.tmpAbC123/team_brief.pptx");
+        assert_eq!(sanitized, "team_brief.pptx");
 
         let meta = parse_html_metadata(
             r#"<title>John Doe</title><a rel="me" href="https://gitcode.example/johndoe">GC</a><a href="mailto:johndoe@example.org">M</a>"#,

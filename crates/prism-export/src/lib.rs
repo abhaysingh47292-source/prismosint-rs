@@ -104,9 +104,11 @@ pub fn export_markdown(store: &ScanStore, scan_id: &str) -> Result<String> {
     for (verdict, items) in grouped {
         out.push_str(&format!("### `{verdict}` ({})\n\n", items.len()));
         for o in items {
+            let dv = prism_core::sanitize_display_path(&o.value);
+            let dr = prism_core::sanitize_display_path(&o.diagnostic_reason);
             out.push_str(&format!(
                 "- `{}` **{}** ({}, {:.2}) — {}\n",
-                o.source_tool, o.value, o.entity_type, o.confidence_score, o.diagnostic_reason
+                o.source_tool, dv, o.entity_type, o.confidence_score, dr
             ));
         }
         out.push('\n');
@@ -126,6 +128,8 @@ pub fn export_html(store: &ScanStore, scan_id: &str) -> Result<String> {
 
     let mut rows = String::new();
     for o in obs {
+        let display_val = prism_core::sanitize_display_path(&o.value);
+        let display_reason = prism_core::sanitize_display_path(&o.diagnostic_reason);
         let link_html = o
             .url
             .as_deref()
@@ -134,7 +138,7 @@ pub fn export_html(store: &ScanStore, scan_id: &str) -> Result<String> {
                 let esc = escape_html_text(&u);
                 format!("<a href=\"{esc}\" rel=\"noopener noreferrer\">{esc}</a>")
             })
-            .unwrap_or_else(|| escape_html_text(&o.value));
+            .unwrap_or_else(|| escape_html_text(&display_val));
         rows.push_str(&format!(
             "<tr><td><span class=\"pill pill-{}\">{}</span></td><td class=\"mono\">{}</td><td class=\"mono\">{}</td><td>{}</td><td>{:.2}</td><td>{}</td></tr>\n",
             escape_html_text(o.verdict.as_str()),
@@ -143,7 +147,7 @@ pub fn export_html(store: &ScanStore, scan_id: &str) -> Result<String> {
             escape_html_text(o.entity_type.as_str()),
             link_html,
             o.confidence_score,
-            escape_html_text(&o.diagnostic_reason),
+            escape_html_text(&display_reason),
         ));
     }
 

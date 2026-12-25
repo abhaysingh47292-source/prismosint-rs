@@ -25,10 +25,10 @@ pub use opsec::{
 };
 pub use orchestrator::{matches_tag_filter, ScanOrchestrator};
 pub use security::{
-    escape_html_text, is_forbidden_ip, is_loopback_url, sanitize_display_url, validate_url_egress,
-    validate_url_egress_with_resolver, MAX_AVATAR_BYTES, MAX_DOC_BYTES, MAX_REDIRECT_HOPS,
-    MAX_RESPONSE_BYTES, MAX_ZIP_COMPRESSION_RATIO, MAX_ZIP_ENTRIES, MAX_ZIP_ENTRY_BYTES,
-    MAX_ZIP_TOTAL_BYTES,
+    escape_html_text, is_forbidden_ip, is_loopback_url, sanitize_display_path,
+    sanitize_display_url, validate_url_egress, validate_url_egress_with_resolver, MAX_AVATAR_BYTES,
+    MAX_DOC_BYTES, MAX_REDIRECT_HOPS, MAX_RESPONSE_BYTES, MAX_ZIP_COMPRESSION_RATIO,
+    MAX_ZIP_ENTRIES, MAX_ZIP_ENTRY_BYTES, MAX_ZIP_TOTAL_BYTES,
 };
 pub use storage::ScanStore;
 
@@ -51,7 +51,7 @@ mod tests {
             &["phone"]
         }
         fn input_types(&self) -> &'static [EntityType] {
-            &[EntityType::Username]
+            &[EntityType::Phone]
         }
         fn output_types(&self) -> &'static [EntityType] {
             &[EntityType::Phone]
@@ -235,18 +235,39 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_loud_gate_and_rejected_suppression() {
+    async fn test_loud_gate_and_input_type_filter() {
         let store = ScanStore::open_in_memory().unwrap();
         let orch = ScanOrchestrator::new(vec![Arc::new(DummyLoud)], store.clone(), None).unwrap();
-        let seed = Entity::new(EntityType::Username, "alice", 0);
-        let cfg = ScanConfig::new(vec![seed.clone()]);
-        let summary = orch.run(cfg, false).await.unwrap();
-        assert_eq!(summary.status, ScanStatus::Completed);
-        assert_eq!(summary.skipped_loud_modules, vec!["phone_sms_recovery"]);
-        assert_eq!(summary.counts_by_verdict.get("skipped"), Some(&1));
+
+        // phone_sms_recovery must NOT attach to username entities!
+        let user_cfg = ScanConfig::new(vec![Entity::new(EntityType::Username, "alice", 0)]);
+        let user_sum = orch.run(user_cfg, false).await.unwrap();
+        assert!(user_sum.skipped_loud_modules.is_empty());
+        assert_eq!(user_sum.observation_count, 0);
+
+        // phone_sms_recovery MUST gate phone entities cleanly!
+        let phone_cfg = ScanConfig::new(vec![Entity::new(EntityType::Phone, "+15551234567", 0)]);
+        let phone_sum = orch.run(phone_cfg, false).await.unwrap();
+        assert_eq!(phone_sum.status, ScanStatus::Completed);
+        assert_eq!(phone_sum.skipped_loud_modules, vec!["phone_sms_recovery"]);
+        assert_eq!(phone_sum.counts_by_verdict.get("skipped"), Some(&1));
 
         // Display enum prints clean lowercase, never Debug repr.
         assert_eq!(Verdict::Candidate.to_string(), "candidate");
+    }
+
+    #[test]
+    fn test_dns_unresolved_separated_from_ssrf_blocked() {
+        let res = validate_url_egress_with_resolver("https://gitcode.example/u", |_| {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "NXDOMAIN",
+            ))
+        });
+        assert!(matches!(res, Err(PrismError::DnsUnresolved { .. })));
+
+        let ssrf = validate_url_egress_with_resolver("http://127.0.0.1/", |_| Ok(vec![]));
+        assert!(matches!(ssrf, Err(PrismError::SsrfBlocked { .. })));
     }
 
     #[test]

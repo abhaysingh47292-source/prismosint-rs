@@ -147,12 +147,12 @@ where
         });
     }
 
-    let ips = resolver(&lowered).map_err(|e| PrismError::SsrfBlocked {
+    let ips = resolver(&lowered).map_err(|e| PrismError::DnsUnresolved {
         url: raw.to_string(),
         reason: format!("DNS resolution failed for '{lowered}': {e}"),
     })?;
     if ips.is_empty() {
-        return Err(PrismError::SsrfBlocked {
+        return Err(PrismError::DnsUnresolved {
             url: raw.to_string(),
             reason: format!("DNS returned no IP addresses for '{lowered}'"),
         });
@@ -207,5 +207,18 @@ pub fn sanitize_display_url(raw: &str) -> Option<String> {
         Some(trimmed.to_string())
     } else {
         None
+    }
+}
+
+/// Replaces temp paths like `/tmp/.tmpXXXXXX/team_brief.pptx` with just the basename.
+pub fn sanitize_display_path(raw: &str) -> String {
+    if raw.contains("/tmp/") || raw.starts_with("/tmp") {
+        std::path::Path::new(raw)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(str::to_string)
+            .unwrap_or_else(|| raw.to_string())
+    } else {
+        raw.to_string()
     }
 }

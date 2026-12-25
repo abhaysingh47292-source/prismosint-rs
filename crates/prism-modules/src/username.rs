@@ -483,6 +483,16 @@ impl UsernameCheckerModule {
                 }
                 obs
             }
+            Err(PrismError::DnsUnresolved { reason, .. }) => Observation::new(
+                ctx.scan_id(),
+                self.name(),
+                &entity.id,
+                EntityType::Url,
+                &profile_url,
+                Verdict::NotFound,
+                0.0,
+                format!("{}: dns_unresolved ({reason})", rule.name),
+            ),
             Err(PrismError::SsrfBlocked { reason, .. }) => Observation::new(
                 ctx.scan_id(),
                 self.name(),

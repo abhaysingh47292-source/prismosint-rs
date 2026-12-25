@@ -432,6 +432,7 @@ impl ModuleContract for DocumentMetadataModule {
             }
         };
 
+        let display_name = prism_core::sanitize_display_path(&entity.value);
         for author in &signals.authors {
             let mut obs = Observation::new(
                 ctx.scan_id(),
@@ -441,7 +442,7 @@ impl ModuleContract for DocumentMetadataModule {
                 author,
                 Verdict::Candidate,
                 0.85,
-                format!("Author metadata extracted from '{}'.", entity.value),
+                format!("Author metadata extracted from '{display_name}'."),
             );
             obs.evidence.matched_marker = Some("doc-author".to_string());
             obs.evidence.negative_marker_absent = Some(true);

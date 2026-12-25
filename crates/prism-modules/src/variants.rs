@@ -54,7 +54,15 @@ pub fn generate_variants(seed: &str, max_variants: usize) -> Vec<String> {
             }
         }
     }
-    set.into_iter().take(max_variants).collect()
+    let exact_seed = seed.trim().to_ascii_lowercase();
+    let exact_collapsed = cleaned.join("");
+    set.into_iter()
+        .filter(|v| {
+            let vl = v.to_ascii_lowercase();
+            vl != exact_seed && vl != exact_collapsed || cleaned.len() >= 2 && vl != exact_seed
+        })
+        .take(max_variants)
+        .collect()
 }
 
 /// Generates safe manual search-engine pivot links for human follow-up (zero scraping).

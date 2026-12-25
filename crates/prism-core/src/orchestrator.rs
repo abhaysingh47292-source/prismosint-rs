@@ -209,6 +209,16 @@ impl ScanOrchestrator {
         );
 
         let mut skipped_loud: BTreeSet<String> = BTreeSet::new();
+        let mut seen_avatar_hashes: BTreeSet<(String, String)> = BTreeSet::new();
+        let bridges_active = self.modules.iter().any(|m| {
+            m.name().ends_with("_bridge")
+                && config
+                    .enabled_modules
+                    .as_ref()
+                    .map(|list| list.iter().any(|n| n == m.name()))
+                    .unwrap_or(true)
+        });
+        let mut noticed_synthetic_skip = false;
         let mut pivot_count = 0usize;
         let mut task_count = 0usize;
 
@@ -263,6 +273,26 @@ impl ScanOrchestrator {
                 if task_count >= config.max_total_tasks {
                     break;
                 }
+                if module.name() == "username_checker" && bridges_active && !config.has_custom_rules
+                {
+                    if !noticed_synthetic_skip {
+                        noticed_synthetic_skip = true;
+                        let obs = Observation::new(
+                            &config.scan_id,
+                            module.name(),
+                            &entity.id,
+                            entity.entity_type,
+                            "synthetic .example rules",
+                            Verdict::Skipped,
+                            0.0,
+                            "Auto-skipped 42 synthetic .example fixture rules because live CLI bridges are active without custom --rules.",
+                        );
+                        self.store.add_observation(&obs)?;
+                        ctx.emit("observation", serde_json::to_value(&obs)?);
+                    }
+                    continue;
+                }
+
                 if is_loud_module(module.name(), module.is_loud()) && !config.allow_loud {
                     skipped_loud.insert(module.name().to_string());
                     let obs = Observation::new(
@@ -302,6 +332,15 @@ impl ScanOrchestrator {
                 let raw_list = module.run(&entity, &ctx).await;
                 for raw_obs in raw_list {
                     let classified = classify_observation(raw_obs, Some(&entity.value));
+                    if classified.entity_type == EntityType::AvatarHash {
+                        let dedup_key = (
+                            classified.input_entity_id.clone(),
+                            classified.value.to_ascii_lowercase(),
+                        );
+                        if !seen_avatar_hashes.insert(dedup_key) {
+                            continue;
+                        }
+                    }
                     self.store.add_observation(&classified)?;
                     ctx.emit("observation", serde_json::to_value(&classified)?);
 

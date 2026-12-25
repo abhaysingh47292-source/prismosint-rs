@@ -3,3 +3,12 @@ target/
 *.db-wal
 *.db-shm
 .env
+/demo_exports/
+/report.html
+/*_report.html
+/audit_*.html
+apps/web/node_modules/
+apps/web/dist/
+apps/desktop-tauri/target/
+apps/desktop-tauri/gen/
+

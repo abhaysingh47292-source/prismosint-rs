@@ -1,0 +1,13 @@
+{
+  "name": "prismosint-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Vercel-ready public OSINT lookup target for PrismOSINT (keyless public APIs only).",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node --check api/lookup.js"
+  }
+}
