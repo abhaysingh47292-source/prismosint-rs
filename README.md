@@ -5,6 +5,10 @@
 
 A fast, **silent-by-default** defensive digital-footprint reconnaissance CLI, Tauri v2 desktop workstation (`Loopstack` UI), pure-Rust `eframe`/`egui` fallback GUI, and Vercel-ready public lookup target.
 
+![PrismOSINT — Hero Preview](docs/media/prismosint_hero.gif)
+
+> **[Watch the full 1080p60 launch commercial (40s MP4)](docs/media/prismosint_commercial_16x9.mp4)** · **Live Web Edition:** [prismosint-rs-vercel.vercel.app](https://prismosint-rs-vercel.vercel.app/)
+
 ---
 
 ## Quick Start
